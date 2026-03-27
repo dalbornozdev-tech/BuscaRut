@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Fintech Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<link rel="stylesheet" href="/static/css/style.css">
+
+<script>
+
+function toggleBusqueda() {
+    const tipo = document.querySelector('input[name="tipo_busqueda"]:checked').value;
+
+    document.getElementById("rut-group").style.display =
+        (tipo === "rut") ? "block" : "none";
+
+    document.getElementById("cuenta-group").style.display =
+        (tipo === "cuenta") ? "block" : "none";
+}
+
+// DARK MODE
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+// LOADER
+function showLoader() {
+    document.getElementById("loader").style.display = "flex";
+}
+
+// FILTRO EN VIVO
+function filtrarTabla() {
+    let input = document.getElementById("filtro");
+    let filter = input.value.toLowerCase();
+    let rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+}
+
+// PAGINACIÓN SIMPLE
+let pagina = 1;
+const filasPorPagina = 8;
+
+function paginar() {
+    const rows = document.querySelectorAll("tbody tr");
+    rows.forEach((row, i) => {
+        row.style.display =
+            (i >= (pagina-1)*filasPorPagina && i < pagina*filasPorPagina)
+            ? "" : "none";
+    });
+}
+
+function nextPage() { pagina++; paginar(); }
+function prevPage() { if(pagina>1){pagina--;} paginar(); }
+
+window.onload = () => {
+    toggleBusqueda();
+    paginar();
+};
+
+</script>
+
+</head>
+
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="spinner"></div>
+</div>
+
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+    <h1>Panel Fintech</h1>
+
+    <div class="header-actions">
+        <button onclick="toggleDark()" class="dark-btn">
+            <i class="fa fa-moon"></i>
+        </button>
+
+        Estado SQL:
+        {% if "NO" in estado_conexion %}
+            <span class="badge-off">Offline</span>
+        {% else %}
+            <span class="badge-on">Online</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- CARD FORM -->
+<div class="card">
+
+<h2><i class="fa fa-search"></i> Consulta</h2>
+
+<form method="POST" onsubmit="showLoader()">
+
+<div class="grid">
+
+<div>
+<label>Fecha Evento</label>
+<input type="date" name="fecha_evento" value="{{ fecha_evento }}" required>
+</div>
+
+<div>
+<label>Buscar por</label>
+<div class="radio-group">
+<label>
+<input type="radio" name="tipo_busqueda" value="rut"
+onclick="toggleBusqueda()" checked> RUT
+</label>
+
+<label>
+<input type="radio" name="tipo_busqueda" value="cuenta"
+onclick="toggleBusqueda()"> Cuenta
+</label>
+</div>
+</div>
+
+<div id="rut-group">
+<label>RUT</label>
+<input type="number" name="rut" value="{{ rut }}">
+</div>
+
+<div id="cuenta-group">
+<label>N° Cuenta</label>
+<input type="text" name="num_cuenta" value="{{ num_cuenta }}">
+</div>
+
+</div>
+
+<button class="btn">
+<i class="fa fa-magnifying-glass"></i> Buscar
+</button>
+
+</form>
+</div>
+
+<!-- RESULTADOS -->
+{% if resultados %}
+<div class="table-card">
+
+<div class="table-tools">
+<input type="text" id="filtro" onkeyup="filtrarTabla()" placeholder="🔍 Filtrar resultados...">
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Fecha</th><th>Cuenta</th><th>RUT</th>
+<th>Nombre</th><th>Deuda</th><th>Cupo</th>
+</tr>
+</thead>
+
+<tbody>
+{% for row in resultados %}
+<tr>
+<td>{{ row.FechaEvento }}</td>
+<td>{{ row.NumCuenta }}</td>
+<td>{{ row.rut }}</td>
+<td>{{ row.Nombres }}</td>
+<td>{{ row.DeudaTotal }}</td>
+<td>{{ row.CupoNac }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<div class="pagination">
+<button onclick="prevPage()">◀</button>
+<button onclick="nextPage()">▶</button>
+</div>
+
+</div>
+{% endif %}
+
+</div>
+</body>
+</html>

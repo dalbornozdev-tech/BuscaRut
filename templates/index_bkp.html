@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Búsqueda por Fecha, RUT o Cuenta</title>
+    <link rel="stylesheet" href="../static/style.css">
+    <style>
+        body { font-family: Arial; margin: 30px; }
+        label { font-weight: bold; display: block; margin-top: 10px; }
+        input, button { padding: 6px; margin-top: 5px; }
+        fieldset { margin-top: 15px; padding: 10px; }
+        table { border-collapse: collapse; margin-top: 25px; width: 100%; }
+        th, td { border: 1px solid #999; padding: 6px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+
+    <script>
+        function toggleBusqueda() {
+            const tipo = document.querySelector('input[name="tipo_busqueda"]:checked').value;
+            document.getElementById("rut").disabled = (tipo !== "rut");
+            document.getElementById("num_cuenta").disabled = (tipo !== "cuenta");
+        }
+
+        window.onload = toggleBusqueda;
+    </script>
+</head>
+
+<body>
+<h4>Estado de conexion a SQL : {{estado_conexion}} </h4>
+<h2>Búsqueda por Fecha y Tipo</h2>
+
+<form method="POST">
+
+    <label>Fecha Evento</label>
+    <input type="date" name="fecha_evento" value="{{ fecha_evento }}" required>
+
+    <fieldset>
+        <legend><strong>Buscar por</strong></legend>
+
+        <label>
+            <input type="radio" name="tipo_busqueda" value="rut"
+                   {% if tipo_busqueda != 'cuenta' %}checked{% endif %}
+                   onclick="toggleBusqueda()">
+            RUT
+        </label>
+
+        <label>
+            <input type="radio" name="tipo_busqueda" value="cuenta"
+                   {% if tipo_busqueda == 'cuenta' %}checked{% endif %}
+                   onclick="toggleBusqueda()">
+            Número de Cuenta
+        </label>
+    </fieldset>
+
+    <label>RUT (sin DV)</label>
+    <input type="number" id="rut" name="rut" value="{{ rut }}">
+
+    <label>Número de Cuenta</label>
+    <input type="text" id="num_cuenta" name="num_cuenta" value="{{ num_cuenta }}">
+
+    <br><br>
+    <button type="submit">BUSCAR</button>
+</form>
+
+{% if resultados %}
+<table>
+    <thead>
+        <tr>
+            <th>FechaEvento</th>
+            <th>Centalta</th>
+            <th>NumCuenta</th>
+            <th>RUT</th>
+            <th>DV</th>
+            <th>Nombres</th>
+            <th>ApPaterno</th>
+            <th>FecApertura</th>
+            <th>FecVencEECC</th>
+            <th>DiasMoraRea</th>
+            <th>CupoNac</th>
+            <th>DeudaTotal</th>
+            <th>CicloFacturacion</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in resultados %}
+        <tr>
+            <td>{{ row.FechaEvento }}</td>
+            <td>{{ row.Centalta }}</td>
+            <td>{{ row.NumCuenta }}</td>
+            <td>{{ row.rut }}</td>
+            <td>{{ row.DV }}</td>
+            <td>{{ row.Nombres }}</td>
+            <td>{{ row.ApPaterno }}</td>
+            <td>{{ row.FecApertura }}</td>
+            <td>{{ row.FecVencEECC }}</td>
+            <td>{{ row.DiasMoraRea }}</td>
+            <td>{{ row.CupoNac }}</td>
+            <td>{{ row.DeudaTotal }}</td>
+            <td>{{ row.CicloFacturacion }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+</body>
+</html>
